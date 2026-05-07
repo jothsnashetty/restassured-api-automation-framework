@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Properties>
+        <!-- Define log pattern for console and file -->
+        <Property name="LOG_PATTERN">
+            %d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n
+        </Property>
+
+        <!-- Define log pattern for file with more details -->
+        <Property name="FILE_LOG_PATTERN">
+            %d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n
+        </Property>
+
+        <!-- Log file path -->
+        <Property name="LOG_FILE_PATH">target/logs</Property>
+
+        <!-- Log file name -->
+        <Property name="LOG_FILE_NAME">api-automation</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Console Appender -->
+        <Console name="ConsoleAppender" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Filters>
+                <!-- Only show INFO and above in console -->
+                <ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+        </Console>
+
+        <!-- File Appender for all logs -->
+        <RollingFile name="FileAppender"
+                     fileName="${LOG_FILE_PATH}/${LOG_FILE_NAME}.log"
+                     filePattern="${LOG_FILE_PATH}/${LOG_FILE_NAME}-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_LOG_PATTERN}"/>
+            <Policies>
+                <!-- Roll over daily -->
+                <TimeBasedTriggeringPolicy/>
+                <!-- Roll over when file size reaches 10MB -->
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <!-- Keep maximum 30 files -->
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+
+        <!-- Separate appender for test execution logs -->
+        <RollingFile name="TestExecutionAppender"
+                     fileName="${LOG_FILE_PATH}/test-execution.log"
+                     filePattern="${LOG_FILE_PATH}/test-execution-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="5 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+
+        <!-- Separate appender for API request/response logs -->
+        <RollingFile name="ApiLogsAppender"
+                     fileName="${LOG_FILE_PATH}/api-requests.log"
+                     filePattern="${LOG_FILE_PATH}/api-requests-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="20"/>
+        </RollingFile>
+
+        <!-- Error logs appender -->
+        <RollingFile name="ErrorLogsAppender"
+                     fileName="${LOG_FILE_PATH}/errors.log"
+                     filePattern="${LOG_FILE_PATH}/errors-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${FILE_LOG_PATTERN}"/>
+            <Filters>
+                <!-- Only log ERROR and FATAL levels -->
+                <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="5 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="15"/>
+        </RollingFile>
+
+        <!-- Performance logs appender -->
+        <RollingFile name="PerformanceLogsAppender"
+                     fileName="${LOG_FILE_PATH}/performance.log"
+                     filePattern="${LOG_FILE_PATH}/performance-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- Root logger configuration -->
+        <Root level="INFO">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+            <AppenderRef ref="ErrorLogsAppender"/>
+        </Root>
+
+        <!-- Framework specific loggers -->
+        <Logger name="com.automation" level="DEBUG" additivity="false">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+            <AppenderRef ref="TestExecutionAppender"/>
+        </Logger>
+
+        <!-- API request/response logging -->
+        <Logger name="io.restassured" level="DEBUG" additivity="false">
+            <AppenderRef ref="ApiLogsAppender"/>
+        </Logger>
+
+        <Logger name="org.apache.http" level="DEBUG" additivity="false">
+            <AppenderRef ref="ApiLogsAppender"/>
+        </Logger>
+
+        <!-- Test execution logging -->
+        <Logger name="org.testng" level="INFO" additivity="false">
+            <AppenderRef ref="TestExecutionAppender"/>
+        </Logger>
+
+        <!-- Performance logging -->
+        <Logger name="performance" level="INFO" additivity="false">
+            <AppenderRef ref="PerformanceLogsAppender"/>
+        </Logger>
+
+        <!-- Allure logging -->
+        <Logger name="io.qameta.allure" level="INFO" additivity="false">
+            <AppenderRef ref="TestExecutionAppender"/>
+        </Logger>
+
+        <!-- ExtentReports logging -->
+        <Logger name="com.aventstack.extentreports" level="INFO" additivity="false">
+            <AppenderRef ref="TestExecutionAppender"/>
+        </Logger>
+
+        <!-- Reduce verbosity of third-party libraries -->
+        <Logger name="org.apache.commons" level="WARN"/>
+        <Logger name="org.apache.http.wire" level="WARN"/>
+        <Logger name="httpclient.wire" level="WARN"/>
+        <Logger name="com.fasterxml.jackson" level="WARN"/>
+        <Logger name="org.springframework" level="WARN"/>
+
+        <!-- Database logging (if applicable) -->
+        <Logger name="java.sql" level="DEBUG" additivity="false">
+            <AppenderRef ref="FileAppender"/>
+        </Logger>
+
+        <!-- Security testing logs -->
+        <Logger name="security" level="INFO" additivity="false">
+            <AppenderRef ref="FileAppender"/>
+            <AppenderRef ref="ErrorLogsAppender"/>
+        </Logger>
+    </Loggers>
+</Configuration>

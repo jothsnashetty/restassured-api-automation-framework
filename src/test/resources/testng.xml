@@ -1,0 +1,31 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="API Automation Test Suite" parallel="methods" thread-count="3">
+    <listeners>
+        <listener class-name="listeners.ExtentTestListener"/>
+    </listeners>
+
+    <test name="Smoke Tests" preserve-order="true">
+        <classes>
+            <class name="tests.AuthTests"/>
+            <class name="tests.BookingTests"/>
+        </classes>
+    </test>
+
+    <test name="Data Driven Tests" preserve-order="true">
+        <classes>
+            <class name="tests.DataDrivenTests"/>
+        </classes>
+    </test>
+
+    <test name="Performance Tests" preserve-order="false">
+        <classes>
+            <class name="tests.PerformanceTests"/>
+        </classes>
+    </test>
+
+    <test name="Security Tests" preserve-order="false">
+        <classes>
+            <class name="tests.SecurityTests"/>
+        </classes>
+    </test>
+</suite>
